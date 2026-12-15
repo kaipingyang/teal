@@ -546,7 +546,14 @@ srv_teal_module <- function(id,
     #   filter_manager_module_srv needs to be called before filter_panel_srv
     #   Because available_teal_slices is used in FilteredData$srv_available_slices (via srv_filter_panel)
     #   and if it is not set, then it won't be available in the srv_filter_panel
-    srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    # With lazy UI, start the module filter manager when the module is first opened instead of
+    # for every module at app start: with many modules (50 in one ERP_TEST tab) the per-module
+    # set_filter_state()/get_filter_state() observers took ~16 s before the first module started.
+    # The module reads its filters from slices_global when it opens (obs1), so restored and
+    # global filters still apply; the filter manager lists a module once it has been opened.
+    if (!lazy_ui_enabled) {
+      srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    }
 
     # Lazy UI: register renderUI outside .call_once_when so it fires as soon as
     # the module is first activated, independent of data load status.
@@ -606,6 +613,9 @@ srv_teal_module <- function(id,
 
     .call_once_when(is_active(), {
       .active_t0 <- proc.time()[["elapsed"]]
+      if (lazy_ui_enabled) {
+        srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+      }
       logger::log_info(
         "lazy_module_ui: module '{modules$label}' became active — ",
         "starting server init [lazy={lazy_ui_enabled}]"
