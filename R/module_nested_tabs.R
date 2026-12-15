@@ -514,13 +514,23 @@ srv_teal_module <- function(id,
     #   filter_manager_module_srv needs to be called before filter_panel_srv
     #   Because available_teal_slices is used in FilteredData$srv_available_slices (via srv_filter_panel)
     #   and if it is not set, then it won't be available in the srv_filter_panel
-    srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    # With lazy UI, start the module filter manager when the module is first opened instead of
+    # for every module at app start: with many modules (50 in one ERP_TEST tab) the per-module
+    # set_filter_state()/get_filter_state() observers took ~16 s before the first module started.
+    # The module reads its filters from slices_global when it opens (obs1), so restored and
+    # global filters still apply; the filter manager lists a module once it has been opened.
+    if (!lazy_ui_enabled) {
+      srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    }
 
     if (lazy_ui_enabled) {
       setBookmarkExclude("lazy_ui_ready")
     }
 
     .call_once_when(is_active(), {
+      if (lazy_ui_enabled) {
+        srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+      }
       # renderUI() shows an error in ui() as an output error, so it needs no tryCatch().
       if (lazy_ui_enabled) output$lazy_ui <- renderUI(.ui_teal_module_content(modules, session$ns, TRUE))
       output$lazy_ui_inner <- renderUI(.ui_teal_module_content(modules, session$ns, lazy_ui_enabled))
