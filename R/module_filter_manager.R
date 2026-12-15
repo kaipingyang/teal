@@ -223,6 +223,53 @@ srv_module_filter_manager <- function(id, module_fd, slices_global) {
   })
 }
 
+#' Register module filter availability before the module filter manager starts
+#'
+#' With `options(teal.lazy_module_ui = TRUE)` `srv_module_filter_manager()` starts only when the
+#' module is opened. Until then `srv_filter_manager()` has no `module_slices_api` entry for the
+#' module and could not build its column of the mapping table. This registers a cheap stand-in:
+#' a single `reactive` (no observers, no `FilteredData`) that applies the same availability rule as
+#' `FilteredData$set_available_teal_slices()` to the module's datanames. The real entry replaces it
+#' when the module is opened.
+#'
+#' @param module_label (`character(1)`) module label.
+#' @param data (`reactive`) returning `teal_data`.
+#' @param active_datanames (`reactive`) returning the module's datanames.
+#' @param slices_global (`.slicesGlobal`).
+#' @return `NULL` invisibly.
+#' @noRd
+.srv_module_filter_manager_placeholder <- function(module_label, data, active_datanames, slices_global) {
+  checkmate::assert_string(module_label)
+  checkmate::assert_class(slices_global, ".slicesGlobal")
+  api_label <- if (isolate(slices_global$is_module_specific())) module_label else "global_filters"
+  if (!is.null(isolate(slices_global$module_slices_api[[api_label]]))) {
+    return(invisible(NULL))
+  }
+  available_slices <- reactive({
+    all_slices <- slices_global$all_slices()
+    req(inherits(data(), "teal_data"))
+    datanames <- active_datanames()
+    allowed <- attr(all_slices, "include_varnames")
+    forbidden <- attr(all_slices, "exclude_varnames")
+    Filter(
+      function(slice) {
+        if (!slice$dataname %in% datanames) {
+          return(FALSE)
+        }
+        if (isTRUE(slice$fixed)) {
+          return(TRUE)
+        }
+        # FilterStates defaults include_varnames to the dataset's column names.
+        include <- allowed[[slice$dataname]] %||% colnames(data()[[slice$dataname]])
+        isTRUE(slice$varname %in% include) || isFALSE(slice$varname %in% forbidden[[slice$dataname]])
+      },
+      all_slices
+    )
+  })
+  slices_global$module_slices_api_set(module_label, list(get_available_teal_slices = available_slices))
+  invisible(NULL)
+}
+
 #' @importFrom shiny reactiveVal reactiveValues
 methods::setOldClass("reactiveVal")
 methods::setOldClass("reactivevalues")
