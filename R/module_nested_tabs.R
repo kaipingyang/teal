@@ -585,6 +585,15 @@ srv_teal_module <- function(id,
       )
 
       summary_table <- srv_data_summary("data_summary", module_teal_data)
+      if (lazy_ui_enabled) {
+        # Lazy UI: render the data summary as soon as the data is ready, even while the
+        # sidebar is still closed or its UI not yet bound (a hidden output is otherwise
+        # suspended and only renders after the browser reports it visible; by then the
+        # module server is busy computing its output, so the summary came seconds after
+        # the output). It is cheap (row/subject counts) and now reaches the browser before
+        # the module output.
+        outputOptions(output, "data_summary-table", suspendWhenHidden = FALSE)
+      }
 
       observeEvent(input$data_summary_toggle, {
         bslib::toggle_sidebar(id = "teal_module_sidebar", open = TRUE)
