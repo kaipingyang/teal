@@ -519,8 +519,15 @@ srv_teal_module <- function(id,
     # set_filter_state()/get_filter_state() observers took ~16 s before the first module started.
     # The module reads its filters from slices_global when it opens (obs1), so restored and
     # global filters still apply; the filter manager lists a module once it has been opened.
+    # Until then a single reactive (no observers) gives the filter manager table this module's
+    # filter availability.
     if (!lazy_ui_enabled) {
       srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    } else {
+      .srv_module_filter_manager_placeholder(
+        modules$label,
+        data = data, active_datanames = active_datanames, slices_global = slices_global
+      )
     }
 
     if (lazy_ui_enabled) {
