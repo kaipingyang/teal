@@ -2036,7 +2036,7 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
 <tr class="never"><td class="num">238</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">#' @param slices_global (`.slicesGlobal`).</pre></td></tr>
 <tr class="never"><td class="num">239</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">#' @return `NULL` invisibly.</pre></td></tr>
 <tr class="never"><td class="num">240</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">#' @noRd</pre></td></tr>
-<tr class="never"><td class="num">241</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">.srv_module_filter_manager_placeholder &lt;- function(module_label, data, active_datanames, slices_global) {</pre></td></tr>
+<tr class="never"><td class="num">241</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">.srv_module_fm_placeholder &lt;- function(module_label, data, active_datanames, slices_global) {</pre></td></tr>
 <tr class="covered"><td class="num">242</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">  checkmate::assert_string(module_label)</pre></td></tr>
 <tr class="covered"><td class="num">243</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">  checkmate::assert_class(slices_global, ".slicesGlobal")</pre></td></tr>
 <tr class="covered"><td class="num">244</td><td class="coverage">20<em>x</em></td><td class="covr-source"><pre class="language-r">  api_label &lt;- if (isolate(slices_global$is_module_specific())) module_label else "global_filters"</pre></td></tr>
@@ -4458,7 +4458,7 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
 <tr class="covered"><td class="num">539</td><td class="coverage">180<em>x</em></td><td class="covr-source"><pre class="language-r">    if (!lazy_ui_enabled) {</pre></td></tr>
 <tr class="covered"><td class="num">540</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">      srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)</pre></td></tr>
 <tr class="never"><td class="num">541</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">    } else {</pre></td></tr>
-<tr class="covered"><td class="num">542</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">      .srv_module_filter_manager_placeholder(</pre></td></tr>
+<tr class="covered"><td class="num">542</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">      .srv_module_fm_placeholder(</pre></td></tr>
 <tr class="covered"><td class="num">543</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">        modules$label,</pre></td></tr>
 <tr class="covered"><td class="num">544</td><td class="coverage">178<em>x</em></td><td class="covr-source"><pre class="language-r">        data = data, active_datanames = active_datanames, slices_global = slices_global</pre></td></tr>
 <tr class="never"><td class="num">545</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">      )</pre></td></tr>
