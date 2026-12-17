@@ -30,8 +30,9 @@
 #'
 #' ### Lazy module UI (`teal.lazy_module_ui` option)
 #'
-#' With `teal.lazy_module_ui = TRUE` (default), a module that is not active at start-up gets a placeholder.
-#' Its UI is rendered the first time the module is opened.
+#' With `teal.lazy_module_ui = TRUE` (default), a module that is not active at start-up gets an empty tab pane.
+#' Its shell (sidebar with data summary and filter panel, reporter and source code buttons) and its UI
+#' are rendered the first time the module is opened.
 #' Set the option to `FALSE` to build every module UI at start-up.
 #'
 #' @name module_teal_module
@@ -265,6 +266,43 @@ srv_teal_module <- function(id,
 .ui_teal_module.teal_module <- function(id, modules, active_module_id) {
   ns <- NS(id)
   lazy_ui <- isTRUE(getOption("teal.lazy_module_ui", TRUE))
+  container_id <- ns("wrapper")
+  module_id <- modules$path
+
+  link <- tags$li(
+    tags$a(
+      href = paste0("#", container_id), # links button with module content in `tab-content` with same id.
+      `data-bs-toggle` = "tab", # signals shiny to treat this element as bootstrap tab buttons for toggle.
+      `data-value` = module_id, # this data is set as the shiny input.
+      class = c("nav-link", "module-button", "btn-default", if (identical(module_id, active_module_id)) "active"),
+      # `nav-link` is required to mimic bslib tab panel.
+      modules$label
+    )
+  )
+
+  tab_pane_class <- c("tab-pane", "teal_module", if (identical(module_id, active_module_id)) "active")
+  tab_pane <- if (lazy_ui && !identical(module_id, active_module_id)) {
+    # Lazy UI: the tab pane is an output; the module shell and UI are rendered when the module is first opened.
+    uiOutput(container_id, class = tab_pane_class)
+  } else {
+    div(id = container_id, class = tab_pane_class, .ui_teal_module_shell(ns, modules, lazy_ui))
+  }
+
+  list(link = link, tab_pane = tab_pane)
+}
+
+#' Module shell: breadcrumb, reporter and source code buttons, sidebar (data summary, filter panel,
+#' transformators) and the module UI
+#'
+#' @param ns (`function`) namespace function of the module.
+#' @param modules (`teal_module`)
+#' @param lazy_ui (`logical(1)`) passed to `.ui_teal_module_content()`.
+#' @param with_reporter (`logical(1)`) whether to add the "Add to Report" button. A shell rendered
+#'   in the server (lazy UI) omits it when the app has no reporter, as `srv_teal` removes it from
+#'   the start-up UI only.
+#' @return `shiny.tag.list`
+#' @noRd
+.ui_teal_module_shell <- function(ns, modules, lazy_ui, with_reporter = TRUE) {
   ui_teal <- tags$div(
     shinyjs::hidden(
       tags$div(
@@ -282,133 +320,110 @@ srv_teal_module <- function(id,
         class = "teal_validated",
         ui_check_module_datanames(ns("validate_datanames"))
       ),
-      if (lazy_ui && !identical(modules$path, active_module_id)) {
-        uiOutput(ns("lazy_ui"))
-      } else {
-        tryCatch(.ui_teal_module_content(modules, ns, lazy_ui), error = function(e) uiOutput(ns("lazy_ui_inner")))
-      }
+      tryCatch(.ui_teal_module_content(modules, ns, lazy_ui), error = function(e) uiOutput(ns("lazy_ui_inner")))
     )
   )
-  container_id <- ns("wrapper")
-  module_id <- modules$path
-
-  link <- tags$li(
-    tags$a(
-      href = paste0("#", container_id), # links button with module content in `tab-content` with same id.
-      `data-bs-toggle` = "tab", # signals shiny to treat this element as bootstrap tab buttons for toggle.
-      `data-value` = module_id, # this data is set as the shiny input.
-      class = c("nav-link", "module-button", "btn-default", if (identical(module_id, active_module_id)) "active"),
-      # `nav-link` is required to mimic bslib tab panel.
-      modules$label
-    )
-  )
-
-  tab_pane <- div(
-    id = container_id,
-    class = c("tab-pane", "teal_module", if (identical(module_id, active_module_id)) "active"),
-    tagList(
+  tagList(
+    tags$div(
+      style = "display: flex; justify-content: space-between; align-items: center; width: 100%;",
+      .modules_breadcrumb(modules),
       tags$div(
-        style = "display: flex; justify-content: space-between; align-items: center; width: 100%;",
-        .modules_breadcrumb(modules),
-        tags$div(
-          style = "display: flex; gap: 0.5em;",
-          ui_add_reporter(ns("add_reporter_wrapper")),
-          ui_source_code(ns("source_code_wrapper"))
-        )
-      ),
-      if (!is.null(modules$datanames)) {
-        tagList(
-          bslib::layout_sidebar(
-            class = "teal-sidebar-layout",
-            sidebar = bslib::sidebar(
-              id = ns("teal_module_sidebar"),
-              class = "teal-sidebar",
-              position = getOption("teal.sidebar.position", "left"),
-              width = getOption("teal.sidebar.width", 250),
+        style = "display: flex; gap: 0.5em;",
+        if (with_reporter) ui_add_reporter(ns("add_reporter_wrapper")),
+        ui_source_code(ns("source_code_wrapper"))
+      )
+    ),
+    if (!is.null(modules$datanames)) {
+      tagList(
+        bslib::layout_sidebar(
+          class = "teal-sidebar-layout",
+          sidebar = bslib::sidebar(
+            id = ns("teal_module_sidebar"),
+            class = "teal-sidebar",
+            position = getOption("teal.sidebar.position", "left"),
+            width = getOption("teal.sidebar.width", 250),
+            tags$div(
               tags$div(
-                tags$div(
-                  class = "teal-active-data-summary-panel",
-                  bslib::accordion(
-                    id = ns("data_summary_accordion"),
-                    bslib::accordion_panel(
-                      "Active Data Summary",
-                      tags$div(
-                        class = "teal-active-data-summary",
-                        ui_data_summary(ns("data_summary"))
-                      )
+                class = "teal-active-data-summary-panel",
+                bslib::accordion(
+                  id = ns("data_summary_accordion"),
+                  bslib::accordion_panel(
+                    "Active Data Summary",
+                    tags$div(
+                      class = "teal-active-data-summary",
+                      ui_data_summary(ns("data_summary"))
                     )
                   )
-                ),
-                tags$br(),
+                )
+              ),
+              tags$br(),
+              tags$div(
+                class = "teal-filter-panel",
+                ui_filter_data(ns("filter_panel"))
+              ),
+              if (length(modules$transformators) > 0 && !isTRUE(attr(modules$transformators, "custom_ui"))) {
                 tags$div(
-                  class = "teal-filter-panel",
-                  ui_filter_data(ns("filter_panel"))
-                ),
-                if (length(modules$transformators) > 0 && !isTRUE(attr(modules$transformators, "custom_ui"))) {
+                  tags$br(),
                   tags$div(
-                    tags$br(),
-                    tags$div(
-                      class = "teal-transform-panel",
-                      bslib::accordion(
-                        id = ns("data_transform_accordion"),
-                        bslib::accordion_panel(
-                          "Transform Data",
-                          .ui_transform_teal_data(
-                            ns("data_transform"),
-                            transformators = modules$transformators
-                          )
+                    class = "teal-transform-panel",
+                    bslib::accordion(
+                      id = ns("data_transform_accordion"),
+                      bslib::accordion_panel(
+                        "Transform Data",
+                        .ui_transform_teal_data(
+                          ns("data_transform"),
+                          transformators = modules$transformators
                         )
                       )
                     )
                   )
-                }
-              )
-            ),
-            ui_teal
+                )
+              }
+            )
           ),
-          div(
-            id = ns("sidebar_toggle_buttons"),
-            class = "sidebar-toggle-buttons",
-            actionButton(
-              class = "data-summary-toggle btn-outline-primary",
-              ns("data_summary_toggle"),
-              icon("fas fa-list")
-            ),
-            actionButton(
-              class = "data-filters-toggle btn-outline-secondary",
-              ns("data_filters_toggle"),
-              icon("fas fa-filter")
-            ),
-            if (length(modules$transformators) > 0) {
-              actionButton(
-                class = "data-transforms-toggle btn-outline-primary",
-                ns("data_transforms_toggle"),
-                icon("fas fa-pen-to-square")
-              )
-            }
+          ui_teal
+        ),
+        div(
+          id = ns("sidebar_toggle_buttons"),
+          class = "sidebar-toggle-buttons",
+          actionButton(
+            class = "data-summary-toggle btn-outline-primary",
+            ns("data_summary_toggle"),
+            icon("fas fa-list")
           ),
-          tags$script(
-            HTML(
-              sprintf(
-                "
+          actionButton(
+            class = "data-filters-toggle btn-outline-secondary",
+            ns("data_filters_toggle"),
+            icon("fas fa-filter")
+          ),
+          if (length(modules$transformators) > 0) {
+            actionButton(
+              class = "data-transforms-toggle btn-outline-primary",
+              ns("data_transforms_toggle"),
+              icon("fas fa-pen-to-square")
+            )
+          }
+        ),
+        tags$script(
+          HTML(
+            sprintf(
+              "
                   $(document).ready(function() {
                     $('#%s').insertAfter('#%s > .bslib-sidebar-layout > button.collapse-toggle');
                   });
                 ",
-                ns("sidebar_toggle_buttons"),
-                ns("wrapper")
-              )
+              ns("sidebar_toggle_buttons"),
+              ns("wrapper")
             )
           )
         )
-      } else {
-        ui_teal
-      }
-    )
+      )
+    } else {
+      ui_teal
+    }
   )
-
-  list(link = link, tab_pane = tab_pane)
 }
+
 
 #' @rdname module_teal_module
 #' @noRd
@@ -538,8 +553,12 @@ srv_teal_module <- function(id,
       if (lazy_ui_enabled) {
         srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
       }
-      # renderUI() shows an error in ui() as an output error, so it needs no tryCatch().
-      if (lazy_ui_enabled) output$lazy_ui <- renderUI(.ui_teal_module_content(modules, session$ns, TRUE))
+      # Lazy UI: a module that was not active at start-up has an empty tab pane (an output). Render its
+      # shell here; the shell shows an error in ui() through `lazy_ui_inner`, as at start-up.
+      # The output of the module that was active at start-up has no element, so it is never rendered.
+      if (lazy_ui_enabled) {
+        output$wrapper <- renderUI(.ui_teal_module_shell(session$ns, modules, TRUE, !is.null(reporter)))
+      }
       output$lazy_ui_inner <- renderUI(.ui_teal_module_content(modules, session$ns, lazy_ui_enabled))
 
       filtered_teal_data <- srv_filter_data(
