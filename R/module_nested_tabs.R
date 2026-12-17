@@ -539,7 +539,7 @@ srv_teal_module <- function(id,
     if (!lazy_ui_enabled) {
       srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
     } else {
-      .srv_module_filter_manager_placeholder(
+      .srv_module_fm_placeholder(
         modules$label,
         data = data, active_datanames = active_datanames, slices_global = slices_global
       )
