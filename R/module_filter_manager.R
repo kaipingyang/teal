@@ -238,7 +238,7 @@ srv_module_filter_manager <- function(id, module_fd, slices_global) {
 #' @param slices_global (`.slicesGlobal`).
 #' @return `NULL` invisibly.
 #' @noRd
-.srv_module_filter_manager_placeholder <- function(module_label, data, active_datanames, slices_global) {
+.srv_module_fm_placeholder <- function(module_label, data, active_datanames, slices_global) {
   checkmate::assert_string(module_label)
   checkmate::assert_class(slices_global, ".slicesGlobal")
   api_label <- if (isolate(slices_global$is_module_specific())) module_label else "global_filters"
