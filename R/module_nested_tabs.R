@@ -594,6 +594,18 @@ srv_teal_module <- function(id,
         # the module output.
         outputOptions(output, "data_summary-table", suspendWhenHidden = FALSE)
       }
+      # Lazy UI: call the module one flush after its data is ready. The summary is computed in
+      # the flush where the data becomes ready and is sent at the end of that flush. The
+      # `lazy_ui_ready` input reaches the server with `active_module_id` (both are bound in the
+      # same pass), so without this the module server and its first output (e.g. a plot that
+      # takes 15 s) run in that same flush, and the summary reaches the browser only with them.
+      # shiny::testServer() does not run onFlushed callbacks between flushes.
+      summary_flushed <- reactiveVal(!lazy_ui_enabled || inherits(session$rootScope(), "MockShinySession"))
+      if (!isolate(summary_flushed())) {
+        .call_once_when(!is.null(module_teal_data()), {
+          session$onFlushed(function() summary_flushed(TRUE), once = TRUE)
+        })
+      }
 
       observeEvent(input$data_summary_toggle, {
         bslib::toggle_sidebar(id = "teal_module_sidebar", open = TRUE)
@@ -623,7 +635,7 @@ srv_teal_module <- function(id,
           # shiny::testServer() has no client to send `lazy_ui_ready`.
           ui_ready <- !lazy_ui_enabled || inherits(session$rootScope(), "MockShinySession") ||
             !is.null(input$lazy_ui_ready)
-          data_ready && ui_ready
+          data_ready && ui_ready && summary_flushed()
         },
         ignoreNULL = TRUE,
         handlerExpr = {
