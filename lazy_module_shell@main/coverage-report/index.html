@@ -105,7 +105,7 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
 }
 </style>
     <div class="covr-header">
-      <h2>teal coverage - 84.54%</h2>
+      <h2>teal coverage - 84.48%</h2>
       <button type="button" class="covr-theme-toggle" aria-pressed="false" aria-label="Dark mode" title="Toggle dark mode"><svg class="covr-icon-moon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M8.14 1.5A6.5 6.5 0 1 0 14.5 7.86A4.5 4.5 0 0 1 8.14 1.5Z"/></svg><svg class="covr-icon-sun" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg></button>
     </div>
     <div class="covr-tabset">
@@ -153,10 +153,10 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
                   </td>
                   <td class="covr-num" data-sort="784">784</td>
                   <td class="covr-num" data-sort="291">291</td>
-                  <td class="covr-num" data-sort="95">95</td>
-                  <td class="covr-num" data-sort="196">196</td>
-                  <td class="covr-num" data-sort="1.0">1.0</td>
-                  <td class="covr-num" style="background:linear-gradient(90deg, var(--covr-bar-low) 32.65%, transparent 32.65%)" data-sort="32.65">32.65%</td>
+                  <td class="covr-num" data-sort="93">93</td>
+                  <td class="covr-num" data-sort="198">198</td>
+                  <td class="covr-num" data-sort="0.9">0.9</td>
+                  <td class="covr-num" style="background:linear-gradient(90deg, var(--covr-bar-low) 31.96%, transparent 31.96%)" data-sort="31.96">31.96%</td>
                 </tr>
                 <tr>
                   <td class="covr-file" data-sort="R/module_bookmark_manager.R">
@@ -527,10 +527,10 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
                   <td class="covr-file" data-sort="Total">Total</td>
                   <td class="covr-num" data-sort="8491">8491</td>
                   <td class="covr-num" data-sort="3124">3124</td>
-                  <td class="covr-num" data-sort="2641">2641</td>
-                  <td class="covr-num" data-sort="483">483</td>
+                  <td class="covr-num" data-sort="2639">2639</td>
+                  <td class="covr-num" data-sort="485">485</td>
                   <td class="covr-num" data-sort="59.2">59.2</td>
-                  <td class="covr-num" style="background:linear-gradient(90deg, var(--covr-bar-mid) 84.54%, transparent 84.54%)" data-sort="84.54">84.54%</td>
+                  <td class="covr-num" style="background:linear-gradient(90deg, var(--covr-bar-mid) 84.48%, transparent 84.48%)" data-sort="84.48">84.48%</td>
                 </tr>
               </tfoot>
             </table>
@@ -1412,13 +1412,13 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
 <tr class="covered"><td class="num">745</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">      end_time &lt;- Sys.time() + (stability_period / 1000)</pre></td></tr>
 <tr class="never"><td class="num">746</td><td class="coverage"></td><td class="covr-source"><pre class="language-r"></pre></td></tr>
 <tr class="covered"><td class="num">747</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">      repeat {</pre></td></tr>
-<tr class="covered"><td class="num">748</td><td class="coverage">24<em>x</em></td><td class="covr-source"><pre class="language-r">        Sys.sleep(check_interval / 1000)</pre></td></tr>
-<tr class="covered"><td class="num">749</td><td class="coverage">24<em>x</em></td><td class="covr-source"><pre class="language-r">        current_content &lt;- self$get_html("body")</pre></td></tr>
+<tr class="covered"><td class="num">748</td><td class="coverage">20<em>x</em></td><td class="covr-source"><pre class="language-r">        Sys.sleep(check_interval / 1000)</pre></td></tr>
+<tr class="covered"><td class="num">749</td><td class="coverage">20<em>x</em></td><td class="covr-source"><pre class="language-r">        current_content &lt;- self$get_html("body")</pre></td></tr>
 <tr class="never"><td class="num">750</td><td class="coverage"></td><td class="covr-source"><pre class="language-r"></pre></td></tr>
-<tr class="covered"><td class="num">751</td><td class="coverage">24<em>x</em></td><td class="covr-source"><pre class="language-r">        if (!identical(previous_content, current_content)) {</pre></td></tr>
-<tr class="covered"><td class="num">752</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">          previous_content &lt;- current_content</pre></td></tr>
-<tr class="covered"><td class="num">753</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">          end_time &lt;- Sys.time() + (stability_period / 1000)</pre></td></tr>
-<tr class="covered"><td class="num">754</td><td class="coverage">22<em>x</em></td><td class="covr-source"><pre class="language-r">        } else if (Sys.time() &gt;= end_time) {</pre></td></tr>
+<tr class="covered"><td class="num">751</td><td class="coverage">20<em>x</em></td><td class="covr-source"><pre class="language-r">        if (!identical(previous_content, current_content)) {</pre></td></tr>
+<tr class="missed"><td class="num">752</td><td class="coverage">!</td><td class="covr-source"><pre class="language-r">          previous_content &lt;- current_content</pre></td></tr>
+<tr class="missed"><td class="num">753</td><td class="coverage">!</td><td class="covr-source"><pre class="language-r">          end_time &lt;- Sys.time() + (stability_period / 1000)</pre></td></tr>
+<tr class="covered"><td class="num">754</td><td class="coverage">20<em>x</em></td><td class="covr-source"><pre class="language-r">        } else if (Sys.time() &gt;= end_time) {</pre></td></tr>
 <tr class="covered"><td class="num">755</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">          break</pre></td></tr>
 <tr class="never"><td class="num">756</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">        }</pre></td></tr>
 <tr class="never"><td class="num">757</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">      }</pre></td></tr>
@@ -5158,7 +5158,7 @@ html.covr-dark .covr-report.covr-colors-51bd73cd{
 <tr class="covered"><td class="num">283</td><td class="coverage">127<em>x</em></td><td class="covr-source"><pre class="language-r">        ui_check_module_datanames(ns("validate_datanames"))</pre></td></tr>
 <tr class="never"><td class="num">284</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">      ),</pre></td></tr>
 <tr class="covered"><td class="num">285</td><td class="coverage">127<em>x</em></td><td class="covr-source"><pre class="language-r">      if (lazy_ui &amp;&amp; !identical(modules$path, active_module_id)) {</pre></td></tr>
-<tr class="covered"><td class="num">286</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">        NULL # not used: the whole tab pane of this module is rendered in the server when it is opened</pre></td></tr>
+<tr class="covered"><td class="num">286</td><td class="coverage">2<em>x</em></td><td class="covr-source"><pre class="language-r">        NULL # skipped: this tab pane is replaced below and rendered in the server when the module is opened</pre></td></tr>
 <tr class="never"><td class="num">287</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">      } else {</pre></td></tr>
 <tr class="covered"><td class="num">288</td><td class="coverage">125<em>x</em></td><td class="covr-source"><pre class="language-r">        tryCatch(.ui_teal_module_content(modules, ns, lazy_ui), error = function(e) uiOutput(ns("lazy_ui_inner")))</pre></td></tr>
 <tr class="never"><td class="num">289</td><td class="coverage"></td><td class="covr-source"><pre class="language-r">      }</pre></td></tr>
