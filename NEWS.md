@@ -5,6 +5,7 @@
 * Exported `select_decorators()` to help module developers resolve the decorators applied to a specific output (#1733).
 * Add support for function argument in `TealAppDriver$new(app)` (#1753).
 * Reduced loading time by building the UI of a module only when it is first opened; revert with `options(teal.lazy_module_ui = FALSE)` (#1763).
+* With lazy module UI, the filter manager of a module now starts when the module is first opened, so module-specific `FilteredData` is no longer built for every module at start-up; until then the module is not listed in the filter manager table (#XXXX).
 
 ### Miscellaneous
 

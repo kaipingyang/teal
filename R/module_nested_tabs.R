@@ -518,13 +518,20 @@ srv_teal_module <- function(id,
     #   filter_manager_module_srv needs to be called before filter_panel_srv
     #   Because available_teal_slices is used in FilteredData$srv_available_slices (via srv_filter_panel)
     #   and if it is not set, then it won't be available in the srv_filter_panel
-    srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    # With lazy UI the module filter manager starts when the module is first opened (see below), so
+    # module-specific FilteredData is not built for every module at start-up.
+    if (!lazy_ui_enabled) {
+      srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+    }
 
     if (lazy_ui_enabled) {
       setBookmarkExclude("lazy_ui_ready")
     }
 
     .call_once_when(is_active(), {
+      if (lazy_ui_enabled) {
+        srv_module_filter_manager(modules$label, module_fd = datasets, slices_global = slices_global)
+      }
       # renderUI() shows an error in ui() as an output error, so it needs no tryCatch().
       if (lazy_ui_enabled) {
         # The tab pane of a module that was not active at start-up is built here, as for an active module.

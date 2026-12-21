@@ -135,3 +135,41 @@ describe("lazy module shell in the server", {
     })
   })
 })
+
+describe("module filter manager with lazy module UI", {
+  lazy_fm_filter <- function() {
+    teal_slices(teal.slice::teal_slice("iris", "Species"), module_specific = TRUE)
+  }
+  lazy_fm_args <- function() {
+    list(
+      id = "test",
+      data = teal.data::teal_data(iris = iris, mtcars = mtcars),
+      modules = modules(example_module(label = "module_1"), example_module(label = "module_2")),
+      filter = lazy_fm_filter()
+    )
+  }
+
+  it("starts the module filter manager only when the module is opened", {
+    withr::local_options(teal.lazy_module_ui = TRUE)
+    shiny::testServer(srv_teal, args = lazy_fm_args(), expr = {
+      session$setInputs(`teal_modules-active_module_id` = "module_1")
+      testthat::expect_true(is.function(slices_global$module_slices_api[["module_1"]]$get_filter_state))
+      testthat::expect_null(slices_global$module_slices_api[["module_2"]]$get_filter_state)
+
+      session$setInputs(`teal_modules-active_module_id` = "module_2")
+      testthat::expect_true(is.function(slices_global$module_slices_api[["module_2"]]$get_filter_state))
+      testthat::expect_identical(
+        slices_global$all_slices()[[1]],
+        slices_global$module_slices_api[["module_2"]]$get_filter_state()[[1]]
+      )
+    })
+  })
+
+  it("starts the module filter manager for every module at start-up when lazy UI is off", {
+    withr::local_options(teal.lazy_module_ui = FALSE)
+    shiny::testServer(srv_teal, args = lazy_fm_args(), expr = {
+      session$setInputs(`teal_modules-active_module_id` = "module_1")
+      testthat::expect_true(is.function(slices_global$module_slices_api[["module_2"]]$get_filter_state))
+    })
+  })
+})
