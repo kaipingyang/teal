@@ -104,6 +104,8 @@ srv_filter_manager <- function(id, slices_global) {
         names(attr(slices_global$all_slices(), "mapping")),
         "Report previewer"
       )
+      # With lazy module UI a module has no entry until it is first opened.
+      module_labels <- intersect(module_labels, names(slices_global$module_slices_api))
       isolate({
         mm <- as.data.frame(
           sapply(
